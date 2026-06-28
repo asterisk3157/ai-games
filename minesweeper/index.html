@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Minesweeper</title>
+<style>
+:root{
+  --bg-0:#0a0e1a;
+  --bg-1:#121829;
+  --accent:#5b8cff;
+  --accent-2:#9b6bff;
+  --danger:#ff4d6d;
+  --flag:#ffb43d;
+  --cell:#1c2438;
+  --cell-hi:#2a3654;
+  --cell-open:#0e1322;
+  --text:#e8edff;
+  --muted:#7b86a8;
+  --glass:rgba(255,255,255,.05);
+  --glass-bd:rgba(255,255,255,.09);
+  --n1:#5b9dff; --n2:#3ddc97; --n3:#ff6b8b; --n4:#b988ff;
+  --n5:#ffb43d; --n6:#37d4d4; --n7:#ff8fb1; --n8:#c7d0ea;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",system-ui,sans-serif;
+  background:
+    radial-gradient(1200px 800px at 15% -10%, rgba(59,109,255,.18) 0, transparent 55%),
+    radial-gradient(1000px 700px at 110% 10%, rgba(155,107,255,.16) 0, transparent 50%),
+    radial-gradient(900px 700px at 50% 120%, rgba(91,140,255,.14) 0, transparent 55%),
+    linear-gradient(160deg,var(--bg-0),var(--bg-1));
+  color:var(--text);
+  min-height:100%;
+  display:flex;align-items:center;justify-content:center;
+  padding:24px 16px;
+  overflow-x:hidden;
+}
+/* animated aurora blobs */
+.aurora{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;filter:blur(60px);opacity:.55}
+.aurora span{position:absolute;border-radius:50%;mix-blend-mode:screen;animation:float 18s ease-in-out infinite}
+.aurora span:nth-child(1){width:420px;height:420px;background:radial-gradient(circle,#3b6dff,transparent 70%);top:-120px;left:-80px}
+.aurora span:nth-child(2){width:380px;height:380px;background:radial-gradient(circle,#9b6bff,transparent 70%);bottom:-140px;right:-60px;animation-delay:-6s}
+.aurora span:nth-child(3){width:300px;height:300px;background:radial-gradient(circle,#37d4d4,transparent 70%);top:40%;left:60%;animation-delay:-11s}
+@keyframes float{0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(40px,-30px) scale(1.1)}66%{transform:translate(-30px,20px) scale(.95)}}
+
+.app{
+  position:relative;z-index:1;
+  width:min(100%,760px);
+  background:var(--glass);
+  border:1px solid var(--glass-bd);
+  border-radius:28px;
+  padding:22px;
+  backdrop-filter:blur(22px) saturate(150%);
+  -webkit-backdrop-filter:blur(22px) saturate(150%);
+  box-shadow:0 30px 80px -20px rgba(0,0,0,.7), inset 0 1px 0 rgba(255,255,255,.08);
+}
+
+/* ---- top bar ---- */
+.title{
+  display:flex;align-items:center;gap:11px;margin-bottom:18px;
+}
+.logo{
+  width:42px;height:42px;border-radius:13px;
+  background:linear-gradient(140deg,var(--accent),var(--accent-2));
+  display:grid;place-items:center;font-size:22px;
+  box-shadow:0 8px 24px -6px var(--accent), inset 0 1px 0 rgba(255,255,255,.4);
+}
+.title h1{font-size:21px;font-weight:700;letter-spacing:.5px}
+.title h1 span{background:linear-gradient(120deg,var(--accent),var(--accent-2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.title .sub{font-size:12px;color:var(--muted);font-weight:500;margin-top:1px}
+
+.diffs{display:flex;gap:7px;margin-left:auto}
+.diff{
+  border:1px solid var(--glass-bd);background:rgba(255,255,255,.03);
+  color:var(--muted);font-size:12.5px;font-weight:600;
+  padding:8px 13px;border-radius:11px;cursor:pointer;
+  transition:all .2s cubic-bezier(.2,.8,.2,1);
+}
+.diff:hover{color:var(--text);background:rgba(255,255,255,.07);transform:translateY(-1px)}
+.diff.active{
+  color:#fff;border-color:transparent;
+  background:linear-gradient(135deg,var(--accent),var(--accent-2));
+  box-shadow:0 8px 20px -8px var(--accent);
+}
+
+/* ---- HUD ---- */
+.hud{
+  display:flex;align-items:center;gap:12px;margin-bottom:18px;
+}
+.stat{
+  flex:1;display:flex;align-items:center;gap:11px;
+  background:rgba(0,0,0,.28);border:1px solid var(--glass-bd);
+  border-radius:15px;padding:11px 15px;
+}
+.stat .ic{font-size:19px;filter:drop-shadow(0 0 6px currentColor)}
+.stat .ic.mine{color:var(--danger)}
+.stat .ic.time{color:var(--accent)}
+.stat .v{font-variant-numeric:tabular-nums;font-weight:700;font-size:23px;letter-spacing:1px}
+.stat .l{font-size:10.5px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:1px}
+.stat .col{display:flex;flex-direction:column;line-height:1.15}
+
+.face{
+  width:58px;height:58px;border-radius:17px;flex:0 0 auto;
+  border:1px solid var(--glass-bd);
+  background:linear-gradient(160deg,var(--cell-hi),var(--cell));
+  font-size:27px;cursor:pointer;display:grid;place-items:center;
+  transition:transform .12s, box-shadow .2s;
+  box-shadow:0 8px 22px -8px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.12);
+}
+.face:hover{transform:translateY(-2px)}
+.face:active{transform:scale(.92)}
+
+/* ---- board ---- */
+.board-wrap{
+  position:relative;border-radius:18px;overflow:hidden;
+  background:rgba(0,0,0,.25);
+  border:1px solid var(--glass-bd);
+  padding:10px;
+  box-shadow:inset 0 2px 14px rgba(0,0,0,.5);
+}
+.board{
+  display:grid;gap:5px;margin:0 auto;width:max-content;max-width:100%;
+  touch-action:manipulation;
+}
+.cell{
+  width:var(--cs,34px);height:var(--cs,34px);
+  border-radius:9px;
+  border:none;
+  background:linear-gradient(160deg,var(--cell-hi),var(--cell));
+  box-shadow:0 3px 0 #0c1120, inset 0 1px 0 rgba(255,255,255,.10);
+  display:grid;place-items:center;
+  font-weight:800;font-size:calc(var(--cs,34px)*.5);
+  cursor:pointer;position:relative;
+  transition:transform .08s, background .15s, box-shadow .15s;
+  font-variant-numeric:tabular-nums;
+  user-select:none;
+}
+.cell:hover:not(.open):not(.flag){background:linear-gradient(160deg,#33415f,#222c44);transform:translateY(-1px)}
+.cell:active:not(.open){transform:translateY(2px);box-shadow:0 1px 0 #0c1120, inset 0 1px 0 rgba(255,255,255,.08)}
+.cell.open{
+  background:var(--cell-open);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.04), inset 0 2px 8px rgba(0,0,0,.5);
+  cursor:default;
+  animation:pop .26s cubic-bezier(.2,1.3,.4,1) both;
+}
+@keyframes pop{0%{transform:scale(.5);opacity:0}60%{transform:scale(1.06)}100%{transform:scale(1);opacity:1}}
+.cell.n1{color:var(--n1)}.cell.n2{color:var(--n2)}.cell.n3{color:var(--n3)}.cell.n4{color:var(--n4)}
+.cell.n5{color:var(--n5)}.cell.n6{color:var(--n6)}.cell.n7{color:var(--n7)}.cell.n8{color:var(--n8)}
+.cell .num{text-shadow:0 0 12px currentColor;animation:numIn .3s ease both}
+@keyframes numIn{from{transform:scale(0)}to{transform:scale(1)}}
+
+.cell.flag{cursor:pointer}
+.cell .flag-ic{animation:flagIn .35s cubic-bezier(.2,1.5,.4,1) both;font-size:calc(var(--cs,34px)*.52);filter:drop-shadow(0 2px 4px rgba(0,0,0,.5))}
+@keyframes flagIn{0%{transform:scale(0) rotate(-40deg)}70%{transform:scale(1.2) rotate(8deg)}100%{transform:scale(1) rotate(0)}}
+
+.cell.mine{background:radial-gradient(circle at 50% 40%,#3a1020,#1a0810);}
+.cell.mine .mine-ic{font-size:calc(var(--cs,34px)*.55);animation:mineIn .3s ease both}
+.cell.boom{background:radial-gradient(circle at 50% 40%,var(--danger),#7a0020)!important;animation:boom .5s ease both}
+@keyframes boom{0%{transform:scale(1)}25%{transform:scale(1.35)}100%{transform:scale(1)}}
+@keyframes mineIn{from{transform:scale(0) rotate(180deg)}to{transform:scale(1)}}
+.cell.wrong{background:rgba(255,77,109,.18)}
+.cell.wrong::after{content:"✕";position:absolute;color:var(--danger);font-size:calc(var(--cs,34px)*.7);font-weight:900}
+
+/* overlay */
+.overlay{
+  position:absolute;inset:0;z-index:5;display:none;
+  align-items:center;justify-content:center;flex-direction:column;gap:6px;
+  background:rgba(8,11,22,.55);backdrop-filter:blur(6px);
+  border-radius:18px;animation:fade .4s ease both;
+}
+.overlay.show{display:flex}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.overlay .big{font-size:46px;animation:pop2 .5s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes pop2{0%{transform:scale(.3) rotate(-10deg);opacity:0}100%{transform:scale(1) rotate(0);opacity:1}}
+.overlay .msg{font-size:25px;font-weight:800;letter-spacing:.5px}
+.overlay .msg.win{background:linear-gradient(120deg,#3ddc97,#5b8cff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.overlay .msg.lose{color:var(--danger)}
+.overlay .sub2{font-size:13px;color:var(--muted)}
+.overlay .again{
+  margin-top:12px;padding:11px 26px;border-radius:13px;border:none;cursor:pointer;
+  font-size:14px;font-weight:700;color:#fff;
+  background:linear-gradient(135deg,var(--accent),var(--accent-2));
+  box-shadow:0 10px 26px -8px var(--accent);transition:transform .15s;
+}
+.overlay .again:hover{transform:translateY(-2px)}
+.overlay .again:active{transform:scale(.95)}
+
+/* footer hint */
+.hint{display:flex;gap:18px;justify-content:center;margin-top:15px;flex-wrap:wrap}
+.hint span{font-size:11.5px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.hint kbd{
+  background:rgba(255,255,255,.06);border:1px solid var(--glass-bd);
+  border-radius:6px;padding:2px 7px;font-size:11px;font-family:inherit;color:var(--text)
+}
+.best{color:var(--flag);font-weight:600}
+
+/* confetti */
+.confetti{position:fixed;width:9px;height:14px;z-index:50;top:-20px;will-change:transform;border-radius:2px}
+
+@media(max-width:560px){
+  .title h1{font-size:18px}
+  .diff{padding:7px 10px;font-size:11.5px}
+  .stat .v{font-size:19px}
+  .hud{gap:8px}
+  .face{width:50px;height:50px;font-size:23px}
+  .app{padding:16px;border-radius:22px}
+}
+</style>
+</head>
+<body>
+<div class="aurora"><span></span><span></span><span></span></div>
+
+<div class="app">
+  <div class="title">
+    <div class="logo">💣</div>
+    <div>
+      <h1>MINE<span>SWEEPER</span></h1>
+      <div class="sub">glassmorphic edition</div>
+    </div>
+    <div class="diffs" id="diffs">
+      <button class="diff active" data-d="easy">初級</button>
+      <button class="diff" data-d="medium">中級</button>
+      <button class="diff" data-d="hard">上級</button>
+    </div>
+  </div>
+
+  <div class="hud">
+    <div class="stat">
+      <div class="ic mine">🚩</div>
+      <div class="col"><span class="v" id="mineCount">000</span><span class="l">残り地雷</span></div>
+    </div>
+    <button class="face" id="face" title="リスタート">🙂</button>
+    <div class="stat" style="justify-content:flex-end">
+      <div class="col" style="text-align:right"><span class="v" id="timer">000</span><span class="l">タイム</span></div>
+      <div class="ic time">⏱️</div>
+    </div>
+  </div>
+
+  <div class="board-wrap">
+    <div class="board" id="board"></div>
+    <div class="overlay" id="overlay">
+      <div class="big" id="ovBig">🎉</div>
+      <div class="msg" id="ovMsg">CLEAR!</div>
+      <div class="sub2" id="ovSub"></div>
+      <button class="again" id="ovAgain">もう一度</button>
+    </div>
+  </div>
+
+  <div class="hint">
+    <span><kbd>クリック</kbd> 開く</span>
+    <span><kbd>右クリック / 長押し</kbd> 旗</span>
+    <span><kbd>数字を両クリック</kbd> 周囲展開</span>
+    <span id="bestHint"></span>
+  </div>
+</div>
+
+<script>
+const DIFFS={
+  easy:{r:9,c:9,m:10,cs:38},
+  medium:{r:16,c:16,m:40,cs:30},
+  hard:{r:16,c:30,m:99,cs:26},
+};
+let diff='easy', cfg=DIFFS.easy;
+let grid=[], rows=0, cols=0, mines=0;
+let started=false, over=false, flags=0, opened=0, time=0, timerId=null;
+let firstClick=true;
+
+const $=s=>document.querySelector(s);
+const boardEl=$('#board'), faceEl=$('#face'), overlay=$('#overlay');
+const mineCountEl=$('#mineCount'), timerEl=$('#timer');
+
+// ---------- audio (tiny WebAudio blips) ----------
+let actx=null;
+function tone(freq,dur=0.06,type='sine',vol=0.12){
+  try{
+    if(!actx) actx=new (window.AudioContext||window.webkitAudioContext)();
+    const o=actx.createOscillator(),g=actx.createGain();
+    o.type=type;o.frequency.value=freq;
+    g.gain.setValueAtTime(vol,actx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.0001,actx.currentTime+dur);
+    o.connect(g);g.connect(actx.destination);
+    o.start();o.stop(actx.currentTime+dur);
+  }catch(e){}
+}
+const sfx={
+  open:()=>tone(420,0.05,'triangle',0.08),
+  flag:()=>tone(660,0.06,'square',0.06),
+  unflag:()=>tone(330,0.05,'square',0.05),
+  cascade:i=>tone(300+i*18,0.04,'sine',0.05),
+  win:()=>[523,659,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,0.18,'triangle',0.12),i*110)),
+  lose:()=>{tone(180,0.5,'sawtooth',0.14);setTimeout(()=>tone(90,0.6,'sawtooth',0.12),120)},
+};
+
+function pad(n){return String(Math.max(0,Math.min(999,n))).padStart(3,'0')}
+
+function setDiff(d){
+  diff=d;cfg=DIFFS[d];
+  document.querySelectorAll('.diff').forEach(b=>b.classList.toggle('active',b.dataset.d===d));
+  newGame();
+}
+
+function newGame(){
+  clearInterval(timerId);timerId=null;
+  rows=cfg.r;cols=cfg.c;mines=cfg.m;
+  started=false;over=false;firstClick=true;flags=0;opened=0;time=0;
+  faceEl.textContent='🙂';
+  overlay.classList.remove('show');
+  mineCountEl.textContent=pad(mines);
+  timerEl.textContent='000';
+  buildGrid();
+  render();
+  updateBest();
+}
+
+function buildGrid(){
+  grid=[];
+  for(let r=0;r<rows;r++){
+    const row=[];
+    for(let c=0;c<cols;c++) row.push({mine:false,n:0,open:false,flag:false});
+    grid.push(row);
+  }
+}
+
+function placeMines(sr,sc){
+  // keep first click and its neighbors safe
+  const safe=new Set();
+  for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){
+    const r=sr+dr,c=sc+dc;
+    if(r>=0&&r<rows&&c>=0&&c<cols) safe.add(r+'_'+c);
+  }
+  let placed=0;
+  while(placed<mines){
+    const r=Math.floor(Math.random()*rows), c=Math.floor(Math.random()*cols);
+    if(grid[r][c].mine||safe.has(r+'_'+c)) continue;
+    grid[r][c].mine=true;placed++;
+  }
+  for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){
+    if(grid[r][c].mine)continue;
+    let n=0;
+    eachNb(r,c,(rr,cc)=>{if(grid[rr][cc].mine)n++});
+    grid[r][c].n=n;
+  }
+}
+
+function eachNb(r,c,fn){
+  for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){
+    if(!dr&&!dc)continue;
+    const rr=r+dr,cc=c+dc;
+    if(rr>=0&&rr<rows&&cc>=0&&cc<cols)fn(rr,cc);
+  }
+}
+
+function render(){
+  boardEl.style.gridTemplateColumns=`repeat(${cols},var(--cs))`;
+  boardEl.style.setProperty('--cs',cfg.cs+'px');
+  // fit on small screens
+  const maxW=Math.min(window.innerWidth-70,720);
+  const fit=Math.floor((maxW-(cols-1)*5)/cols);
+  const cs=Math.min(cfg.cs,fit);
+  boardEl.style.setProperty('--cs',cs+'px');
+
+  boardEl.innerHTML='';
+  for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){
+    const cell=grid[r][c];
+    const b=document.createElement('button');
+    b.className='cell';b.dataset.r=r;b.dataset.c=c;
+    boardEl.appendChild(b);
+  }
+}
+
+function cellEl(r,c){return boardEl.children[r*cols+c]}
+
+function startTimer(){
+  if(timerId)return;
+  timerId=setInterval(()=>{time++;timerEl.textContent=pad(time)},1000);
+}
+
+function open(r,c){
+  const cell=grid[r][c];
+  if(cell.open||cell.flag||over)return;
+  if(firstClick){
+    placeMines(r,c);firstClick=false;started=true;startTimer();
+  }
+  if(cell.mine){lose(r,c);return}
+  // flood fill with cascade animation
+  const queue=[[r,c]];let wave=0;const toOpen=[];
+  const seen=new Set();
+  while(queue.length){
+    const [cr,cc]=queue.shift();
+    const key=cr+'_'+cc;
+    if(seen.has(key))continue;seen.add(key);
+    const cl=grid[cr][cc];
+    if(cl.open||cl.flag||cl.mine)continue;
+    cl.open=true;opened++;
+    toOpen.push([cr,cc]);
+    if(cl.n===0) eachNb(cr,cc,(rr,cc2)=>{if(!grid[rr][cc2].open&&!grid[rr][cc2].mine)queue.push([rr,cc2])});
+  }
+  // animate by distance wave
+  const ox=r,oy=c;
+  toOpen.sort((a,b)=>(Math.abs(a[0]-ox)+Math.abs(a[1]-oy))-(Math.abs(b[0]-ox)+Math.abs(b[1]-oy)));
+  toOpen.forEach((p,i)=>{
+    const delay=Math.min(i*14,260);
+    setTimeout(()=>{paintOpen(p[0],p[1]); if(i%3===0)sfx.cascade(Math.min(i,12))},delay);
+  });
+  if(toOpen.length<=1)sfx.open();
+  checkWin();
+}
+
+function paintOpen(r,c){
+  const cell=grid[r][c];const b=cellEl(r,c);
+  b.classList.add('open');
+  if(cell.n>0){
+    b.classList.add('n'+cell.n);
+    b.innerHTML=`<span class="num">${cell.n}</span>`;
+  }else{
+    b.innerHTML='';
+  }
+}
+
+function toggleFlag(r,c){
+  const cell=grid[r][c];
+  if(cell.open||over)return;
+  if(firstClick){/* allow flag before start, but don't start timer */}
+  cell.flag=!cell.flag;
+  const b=cellEl(r,c);
+  if(cell.flag){
+    flags++;b.classList.add('flag');b.innerHTML='<span class="flag-ic">🚩</span>';sfx.flag();
+  }else{
+    flags--;b.classList.remove('flag');b.innerHTML='';sfx.unflag();
+  }
+  mineCountEl.textContent=pad(mines-flags);
+  checkWin();
+}
+
+// chord: open neighbors when flag count matches
+function chord(r,c){
+  const cell=grid[r][c];
+  if(!cell.open||cell.n===0||over)return;
+  let f=0;eachNb(r,c,(rr,cc)=>{if(grid[rr][cc].flag)f++});
+  if(f===cell.n){
+    eachNb(r,c,(rr,cc)=>{if(!grid[rr][cc].flag&&!grid[rr][cc].open)open(rr,cc)});
+  }
+}
+
+function lose(r,c){
+  over=true;clearInterval(timerId);
+  faceEl.textContent='😵';
+  sfx.lose();
+  if(r!=null){const b=cellEl(r,c);b.classList.add('open','mine','boom');b.innerHTML='<span class="mine-ic">💥</span>'}
+  // reveal mines
+  let d=0;
+  for(let rr=0;rr<rows;rr++)for(let cc=0;cc<cols;cc++){
+    const cl=grid[rr][cc];const b=cellEl(rr,cc);
+    if(cl.mine&&!(rr===r&&cc===c)&&!cl.flag){
+      setTimeout(()=>{b.classList.add('open','mine');b.innerHTML='<span class="mine-ic">💣</span>'},d*22);d++;
+    }
+    if(cl.flag&&!cl.mine){b.classList.add('wrong')}
+  }
+  shake();
+  setTimeout(()=>showOverlay(false),700);
+}
+
+function checkWin(){
+  if(over)return;
+  if(opened===rows*cols-mines){
+    over=true;clearInterval(timerId);
+    faceEl.textContent='😎';
+    // auto-flag remaining
+    for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){
+      const cl=grid[r][c];if(cl.mine&&!cl.flag){cl.flag=true;const b=cellEl(r,c);b.classList.add('flag');b.innerHTML='<span class="flag-ic">🚩</span>'}
+    }
+    mineCountEl.textContent='000';
+    sfx.win();
+    saveBest(time);
+    burstConfetti();
+    setTimeout(()=>showOverlay(true),500);
+  }
+}
+
+function showOverlay(win){
+  $('#ovBig').textContent=win?'🏆':'💥';
+  const msg=$('#ovMsg');msg.textContent=win?'CLEAR!':'GAME OVER';
+  msg.className='msg '+(win?'win':'lose');
+  const best=getBest();
+  $('#ovSub').textContent=win
+    ? `タイム ${time}秒${best!=null?` ・ ベスト ${best}秒`:''}`
+    : 'もう一度挑戦しよう';
+  overlay.classList.add('show');
+}
+
+function shake(){
+  boardEl.animate([
+    {transform:'translateX(0)'},{transform:'translateX(-8px)'},{transform:'translateX(7px)'},
+    {transform:'translateX(-5px)'},{transform:'translateX(3px)'},{transform:'translateX(0)'}
+  ],{duration:380,easing:'ease-in-out'});
+}
+
+// ---------- best time ----------
+function bestKey(){return 'ms_best_'+diff}
+function getBest(){const v=localStorage.getItem(bestKey());return v?+v:null}
+function saveBest(t){const b=getBest();if(b==null||t<b)localStorage.setItem(bestKey(),t);updateBest()}
+function updateBest(){
+  const b=getBest();
+  $('#bestHint').innerHTML=b!=null?`<span class="best">★ ベスト ${b}秒</span>`:'';
+}
+
+// ---------- confetti ----------
+function burstConfetti(){
+  const colors=['#5b8cff','#9b6bff','#3ddc97','#ffb43d','#ff6b8b','#37d4d4'];
+  for(let i=0;i<90;i++){
+    const el=document.createElement('div');
+    el.className='confetti';
+    el.style.left=Math.random()*100+'vw';
+    el.style.background=colors[i%colors.length];
+    el.style.opacity=Math.random()*.5+.5;
+    document.body.appendChild(el);
+    const x=(Math.random()-.5)*240, rot=Math.random()*720, dur=Math.random()*1.5+1.8;
+    el.animate([
+      {transform:`translate(0,0) rotate(0)`,opacity:1},
+      {transform:`translate(${x}px,${window.innerHeight+60}px) rotate(${rot}deg)`,opacity:1}
+    ],{duration:dur*1000,easing:'cubic-bezier(.3,.6,.4,1)'}).onfinish=()=>el.remove();
+  }
+}
+
+// ---------- input handling ----------
+let pressTimer=null,longPressed=false,downR,downC;
+
+boardEl.addEventListener('contextmenu',e=>e.preventDefault());
+
+boardEl.addEventListener('mousedown',e=>{
+  const b=e.target.closest('.cell');if(!b||over)return;
+  const r=+b.dataset.r,c=+b.dataset.c;
+  if(e.button===2){toggleFlag(r,c)}
+});
+
+boardEl.addEventListener('click',e=>{
+  const b=e.target.closest('.cell');if(!b||over)return;
+  if(longPressed){longPressed=false;return}
+  const r=+b.dataset.r,c=+b.dataset.c;
+  if(grid[r][c].open) chord(r,c);
+  else open(r,c);
+});
+
+boardEl.addEventListener('dblclick',e=>{
+  const b=e.target.closest('.cell');if(!b||over)return;
+  const r=+b.dataset.r,c=+b.dataset.c;
+  if(grid[r][c].open)chord(r,c);
+});
+
+// touch long-press for flag
+boardEl.addEventListener('touchstart',e=>{
+  const b=e.target.closest('.cell');if(!b||over)return;
+  longPressed=false;
+  downR=+b.dataset.r;downC=+b.dataset.c;
+  pressTimer=setTimeout(()=>{
+    longPressed=true;
+    if(navigator.vibrate)navigator.vibrate(18);
+    toggleFlag(downR,downC);
+  },380);
+},{passive:true});
+boardEl.addEventListener('touchend',e=>{clearTimeout(pressTimer)});
+boardEl.addEventListener('touchmove',e=>{clearTimeout(pressTimer)},{passive:true});
+
+faceEl.addEventListener('click',()=>{faceEl.textContent='🙂';newGame()});
+$('#ovAgain').addEventListener('click',newGame);
+$('#diffs').addEventListener('click',e=>{const b=e.target.closest('.diff');if(b)setDiff(b.dataset.d)});
+
+let rt;window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{ if(!over) repaintAll(); else repaintAll(); },150)});
+function repaintAll(){
+  render();
+  // re-apply states after re-render
+  for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){
+    const cl=grid[r][c],b=cellEl(r,c);
+    if(cl.open){
+      if(cl.mine){b.classList.add('open','mine');b.innerHTML='<span class="mine-ic">💣</span>'}
+      else{b.classList.add('open');if(cl.n>0){b.classList.add('n'+cl.n);b.innerHTML=`<span class="num">${cl.n}</span>`}}
+    }else if(cl.flag){b.classList.add('flag');b.innerHTML='<span class="flag-ic">🚩</span>'}
+  }
+}
+
+newGame();
+</script>
+</body>
+</html>

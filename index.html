@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI GAMES — Claudeと作ったミニゲーム集</title>
+<meta name="description" content="Claudeと一緒に作った、フロントにこだわったミニゲーム集。">
+<meta property="og:title" content="AI GAMES">
+<meta property="og:description" content="Claudeと作った、フロントにこだわるミニゲーム集。">
+<meta property="og:type" content="website">
+<style>
+:root{
+  --bg-0:#0a0e1a; --bg-1:#121829;
+  --accent:#5b8cff; --accent-2:#9b6bff; --accent-3:#37d4d4;
+  --text:#e8edff; --muted:#7b86a8;
+  --glass:rgba(255,255,255,.05); --glass-bd:rgba(255,255,255,.09);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",system-ui,sans-serif;
+  background:
+    radial-gradient(1200px 800px at 12% -10%, rgba(59,109,255,.20) 0, transparent 55%),
+    radial-gradient(1000px 700px at 110% 8%, rgba(155,107,255,.18) 0, transparent 50%),
+    radial-gradient(900px 700px at 50% 120%, rgba(55,212,212,.14) 0, transparent 55%),
+    linear-gradient(160deg,var(--bg-0),var(--bg-1));
+  color:var(--text); min-height:100vh; overflow-x:hidden;
+  padding:0 18px 70px;
+}
+.aurora{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;filter:blur(70px);opacity:.5}
+.aurora span{position:absolute;border-radius:50%;mix-blend-mode:screen;animation:float 20s ease-in-out infinite}
+.aurora span:nth-child(1){width:480px;height:480px;background:radial-gradient(circle,#3b6dff,transparent 70%);top:-140px;left:-100px}
+.aurora span:nth-child(2){width:420px;height:420px;background:radial-gradient(circle,#9b6bff,transparent 70%);top:30%;right:-120px;animation-delay:-7s}
+.aurora span:nth-child(3){width:360px;height:360px;background:radial-gradient(circle,#37d4d4,transparent 70%);bottom:-160px;left:30%;animation-delay:-13s}
+@keyframes float{0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(50px,-40px) scale(1.12)}66%{transform:translate(-40px,30px) scale(.94)}}
+
+.wrap{position:relative;z-index:1;max-width:1040px;margin:0 auto}
+
+/* hero */
+header{text-align:center;padding:84px 0 18px}
+.badge{
+  display:inline-flex;align-items:center;gap:7px;
+  background:var(--glass);border:1px solid var(--glass-bd);
+  padding:7px 15px;border-radius:999px;font-size:12.5px;color:var(--muted);font-weight:600;
+  backdrop-filter:blur(12px);margin-bottom:22px;
+}
+.badge .dot{width:7px;height:7px;border-radius:50%;background:#3ddc97;box-shadow:0 0 10px #3ddc97;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+h1{
+  font-size:clamp(44px,9vw,86px);font-weight:800;letter-spacing:-2px;line-height:.98;
+  background:linear-gradient(120deg,#fff 10%,var(--accent) 45%,var(--accent-2) 75%,var(--accent-3));
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 8px 40px rgba(91,140,255,.35));
+}
+.tagline{margin-top:18px;font-size:clamp(15px,2.4vw,19px);color:var(--muted);font-weight:500;letter-spacing:.3px}
+.tagline b{color:var(--text);font-weight:700}
+.meta-row{margin-top:26px;display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+.chip{
+  background:var(--glass);border:1px solid var(--glass-bd);border-radius:13px;
+  padding:11px 18px;font-size:13px;color:var(--muted);font-weight:600;backdrop-filter:blur(12px);
+  display:flex;align-items:center;gap:8px;
+}
+.chip b{color:var(--text);font-size:18px;font-weight:800}
+
+/* grid */
+.section-h{display:flex;align-items:baseline;gap:12px;margin:54px 4px 22px}
+.section-h h2{font-size:21px;font-weight:700;letter-spacing:.3px}
+.section-h .count{font-size:13px;color:var(--muted);font-weight:600}
+.section-h .line{flex:1;height:1px;background:linear-gradient(90deg,var(--glass-bd),transparent)}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:20px}
+
+.card{
+  position:relative;display:block;text-decoration:none;color:inherit;
+  background:var(--glass);border:1px solid var(--glass-bd);border-radius:24px;
+  padding:24px;overflow:hidden;
+  backdrop-filter:blur(20px) saturate(140%);
+  box-shadow:0 20px 50px -24px rgba(0,0,0,.7), inset 0 1px 0 rgba(255,255,255,.07);
+  transition:transform .35s cubic-bezier(.2,.8,.2,1), box-shadow .35s, border-color .35s;
+}
+.card::before{
+  content:"";position:absolute;inset:0;opacity:0;transition:opacity .4s;
+  background:radial-gradient(420px 220px at var(--mx,50%) var(--my,0%), rgba(91,140,255,.18), transparent 60%);
+  pointer-events:none;
+}
+.card:hover{transform:translateY(-8px);border-color:rgba(255,255,255,.18);box-shadow:0 34px 70px -28px rgba(0,0,0,.85),0 0 0 1px rgba(91,140,255,.25)}
+.card:hover::before{opacity:1}
+.card:active{transform:translateY(-3px) scale(.99)}
+
+.thumb{
+  height:140px;border-radius:16px;margin:-4px -4px 20px;position:relative;overflow:hidden;
+  display:grid;place-items:center;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12);
+}
+.thumb.mine{background:linear-gradient(150deg,#1c2438,#0e1322)}
+/* mini minesweeper deco */
+.mini{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;width:150px;transform:rotate(-6deg)}
+.mini i{aspect-ratio:1;border-radius:6px;background:linear-gradient(160deg,#33415f,#222c44);box-shadow:0 2px 0 #0c1120}
+.mini i.o{background:#0e1322;box-shadow:inset 0 0 0 1px rgba(255,255,255,.05)}
+.mini i.n{display:grid;place-items:center;font-weight:800;font-size:12px;font-family:system-ui}
+.mini i.b{background:radial-gradient(circle at 50% 40%,#3a1020,#1a0810)}
+.emoji{font-size:54px;filter:drop-shadow(0 6px 14px rgba(0,0,0,.5))}
+
+.card .top{display:flex;align-items:center;gap:11px;margin-bottom:9px}
+.card .ic{font-size:26px}
+.card h3{font-size:20px;font-weight:700;letter-spacing:.2px}
+.card p{font-size:13.5px;color:var(--muted);line-height:1.6;margin-bottom:16px}
+.tags{display:flex;gap:7px;flex-wrap:wrap}
+.tag{font-size:11px;font-weight:600;color:var(--accent);background:rgba(91,140,255,.12);border:1px solid rgba(91,140,255,.22);padding:4px 10px;border-radius:8px}
+.play{
+  position:absolute;top:22px;right:22px;width:38px;height:38px;border-radius:12px;
+  display:grid;place-items:center;font-size:15px;
+  background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#fff;
+  box-shadow:0 8px 20px -6px var(--accent);transition:transform .3s;
+}
+.card:hover .play{transform:translateX(3px) scale(1.08)}
+
+/* coming soon */
+.card.soon{cursor:default;opacity:.62}
+.card.soon:hover{transform:translateY(-2px);box-shadow:0 20px 50px -24px rgba(0,0,0,.7)}
+.card.soon .thumb{background:repeating-linear-gradient(135deg,#141a2c,#141a2c 14px,#101524 14px,#101524 28px)}
+.card.soon .play{background:rgba(255,255,255,.08);box-shadow:none;color:var(--muted)}
+.soon-badge{position:absolute;top:22px;right:22px;font-size:11px;font-weight:700;color:var(--muted);background:var(--glass);border:1px solid var(--glass-bd);padding:6px 11px;border-radius:9px}
+
+footer{text-align:center;margin-top:64px;color:var(--muted);font-size:13px;line-height:1.9}
+footer a{color:var(--accent);text-decoration:none}
+footer a:hover{text-decoration:underline}
+footer .made{font-size:12px;opacity:.7;margin-top:6px}
+
+@media(max-width:560px){
+  header{padding:60px 0 8px}
+  .grid{grid-template-columns:1fr;gap:16px}
+}
+</style>
+</head>
+<body>
+<div class="aurora"><span></span><span></span><span></span></div>
+
+<div class="wrap">
+  <header>
+    <div class="badge"><span class="dot"></span>Built with Claude</div>
+    <h1>AI&nbsp;GAMES</h1>
+    <p class="tagline"><b>Claude</b>と一緒に作った、フロントに<b>こだわった</b>ミニゲーム集。</p>
+    <div class="meta-row">
+      <div class="chip"><b id="cGames">1</b> games</div>
+      <div class="chip">🎨 glassmorphic UI</div>
+      <div class="chip">📦 依存ゼロ・単一HTML</div>
+    </div>
+  </header>
+
+  <div class="section-h">
+    <h2>遊べるゲーム</h2>
+    <span class="count" id="hCount">1 title</span>
+    <span class="line"></span>
+  </div>
+
+  <div class="grid" id="grid">
+    <!-- Minesweeper -->
+    <a class="card" href="./minesweeper/">
+      <div class="play">▶</div>
+      <div class="thumb mine">
+        <div class="mini">
+          <i class="o"></i><i class="o n" style="color:#5b9dff">1</i><i></i><i></i><i class="o n" style="color:#3ddc97">2</i><i></i>
+          <i class="o"></i><i class="o n" style="color:#5b9dff">1</i><i></i><i class="b"></i><i></i><i></i>
+          <i></i><i></i><i class="o n" style="color:#ff6b8b">3</i><i></i><i></i><i class="o"></i>
+          <i class="o"></i><i></i><i></i><i class="o n" style="color:#5b9dff">1</i><i></i><i></i>
+        </div>
+      </div>
+      <div class="top"><span class="ic">💣</span><h3>Minesweeper</h3></div>
+      <p>波状に開くカスケード演出、効果音、3難易度のグラスモーフィズム版マインスイーパー。</p>
+      <div class="tags"><span class="tag">パズル</span><span class="tag">1人用</span><span class="tag">ベスト記録</span></div>
+    </a>
+
+    <!-- placeholder -->
+    <div class="card soon">
+      <div class="soon-badge">Coming soon</div>
+      <div class="thumb"><span class="emoji">🧩</span></div>
+      <div class="top"><span class="ic">✨</span><h3>次のゲーム</h3></div>
+      <p>ここに新しいミニゲームが追加されていきます。フォルダを足すだけで自動デプロイ。</p>
+      <div class="tags"><span class="tag">準備中</span></div>
+    </div>
+  </div>
+
+  <footer>
+    Made with <a href="https://claude.com/claude-code" target="_blank" rel="noopener">Claude Code</a> · MIT License<br>
+    <span class="made">フロントにこだわるミニゲームを少しずつ増やしていきます</span>
+  </footer>
+</div>
+
+<script>
+// playful cursor-follow glow on cards
+document.querySelectorAll('.card').forEach(c=>{
+  c.addEventListener('pointermove',e=>{
+    const r=c.getBoundingClientRect();
+    c.style.setProperty('--mx',((e.clientX-r.left)/r.width*100)+'%');
+    c.style.setProperty('--my',((e.clientY-r.top)/r.height*100)+'%');
+  });
+});
+// keep counts honest: count real (non-soon) cards
+const real=document.querySelectorAll('.card:not(.soon)').length;
+document.getElementById('cGames').textContent=real;
+document.getElementById('hCount').textContent=real+(real===1?' title':' titles');
+</script>
+</body>
+</html>
