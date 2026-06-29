@@ -93,6 +93,12 @@ h1{
   box-shadow:inset 0 1px 0 rgba(255,255,255,.12);
 }
 .thumb.mine{background:linear-gradient(150deg,#1c2438,#0e1322)}
+.thumb.word{background:linear-gradient(150deg,#13201a,#0e1322)}
+.tiles{display:flex;gap:7px;transform:rotate(-4deg)}
+.tiles i{width:34px;height:34px;border-radius:8px;display:grid;place-items:center;font-weight:800;font-size:17px;font-family:system-ui;color:#fff;box-shadow:0 3px 0 rgba(0,0,0,.35)}
+.tiles i.g{background:#3ddc97;color:#06231a}
+.tiles i.y{background:#ffb43d;color:#3a2600}
+.tiles i.d{background:#2a3654}
 /* mini minesweeper deco */
 .mini{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;width:150px;transform:rotate(-6deg)}
 .mini i{aspect-ratio:1;border-radius:6px;background:linear-gradient(160deg,#33415f,#222c44);box-shadow:0 2px 0 #0c1120}
@@ -169,6 +175,17 @@ footer .made{font-size:12px;opacity:.7;margin-top:6px}
       <div class="top"><span class="ic">💣</span><h3>Minesweeper</h3></div>
       <p>波状に開くカスケード演出、効果音、3難易度のグラスモーフィズム版マインスイーパー。</p>
       <div class="tags"><span class="tag">パズル</span><span class="tag">1人用</span><span class="tag">ベスト記録</span></div>
+    </a>
+
+    <!-- Word Duo -->
+    <a class="card" href="./daily-word-duo/">
+      <div class="play">▶</div>
+      <div class="thumb word">
+        <div class="tiles"><i class="g">W</i><i class="d">O</i><i class="y">R</i><i class="g">D</i></div>
+      </div>
+      <div class="top"><span class="ic">🟩</span><h3>ワードパズル Duo</h3></div>
+      <p>同じ仕様を<b>親Claude</b>と<b>親Codex</b>が独立実装。2つのAIが作ったワードパズルを遊び比べるベンチマークデモ。</p>
+      <div class="tags"><span class="tag">ワード</span><span class="tag">AI対決</span><span class="tag">ベンチマーク</span></div>
     </a>
 
     <!-- placeholder -->
