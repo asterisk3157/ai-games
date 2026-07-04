@@ -94,11 +94,16 @@ h1{
 }
 .thumb.mine{background:linear-gradient(150deg,#1c2438,#0e1322)}
 .thumb.word{background:linear-gradient(150deg,#13201a,#0e1322)}
+.thumb.twenty{background:linear-gradient(150deg,#101b31,#101524)}
 .tiles{display:flex;gap:7px;transform:rotate(-4deg)}
 .tiles i{width:34px;height:34px;border-radius:8px;display:grid;place-items:center;font-weight:800;font-size:17px;font-family:system-ui;color:#fff;box-shadow:0 3px 0 rgba(0,0,0,.35)}
 .tiles i.g{background:#3ddc97;color:#06231a}
 .tiles i.y{background:#ffb43d;color:#3a2600}
 .tiles i.d{background:#2a3654}
+.tiles i.b{background:#5b8cff;color:#071326}
+.tiles i.c{background:#37d4d4;color:#061c1d}
+.tiles i.p{background:#9b6bff}
+.tiles i.gold{background:#f4c95d;color:#271700}
 /* mini minesweeper deco */
 .mini{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;width:150px;transform:rotate(-6deg)}
 .mini i{aspect-ratio:1;border-radius:6px;background:linear-gradient(160deg,#33415f,#222c44);box-shadow:0 2px 0 #0c1120}
@@ -148,7 +153,7 @@ footer .made{font-size:12px;opacity:.7;margin-top:6px}
     <h1>AI&nbsp;GAMES</h1>
     <p class="tagline"><b>Claude</b>と一緒に作った、フロントに<b>こだわった</b>ミニゲーム集。</p>
     <div class="meta-row">
-      <div class="chip"><b id="cGames">1</b> games</div>
+      <div class="chip"><b id="cGames">3</b> games</div>
       <div class="chip">🎨 glassmorphic UI</div>
       <div class="chip">📦 依存ゼロ・単一HTML</div>
     </div>
@@ -156,11 +161,22 @@ footer .made{font-size:12px;opacity:.7;margin-top:6px}
 
   <div class="section-h">
     <h2>遊べるゲーム</h2>
-    <span class="count" id="hCount">1 title</span>
+    <span class="count" id="hCount">3 titles</span>
     <span class="line"></span>
   </div>
 
   <div class="grid" id="grid">
+    <!-- 2048 Codex -->
+    <a class="card" href="./2048-codex/">
+      <div class="play">▶</div>
+      <div class="thumb twenty">
+        <div class="tiles"><i class="b">2</i><i class="c">4</i><i class="p">8</i><i class="gold">16</i></div>
+      </div>
+      <div class="top"><span class="ic">🔢</span><h3>2048 Codex</h3></div>
+      <p>親Codex実験から作った2048。キーボード、WASD、スワイプ操作に対応した依存ゼロ版。</p>
+      <div class="tags"><span class="tag">2048</span><span class="tag">Codex</span><span class="tag">スワイプ対応</span></div>
+    </a>
+
     <!-- Minesweeper -->
     <a class="card" href="./minesweeper/">
       <div class="play">▶</div>
