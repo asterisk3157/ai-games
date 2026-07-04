@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>日替わりワードパズル</title>
+  <link rel="icon" href="favicon.svg" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="header">
+    <h1 class="title">DAILY WORD</h1>
+    <button id="statsBtn" class="icon-btn" aria-label="統計を表示" title="統計">&#9776;</button>
+  </header>
+
+  <main class="main">
+    <div id="message" class="message" role="status" aria-live="polite"></div>
+
+    <div id="board" class="board" aria-label="推測ボード"></div>
+
+    <div id="keyboard" class="keyboard" aria-label="キーボード"></div>
+  </main>
+
+  <!-- 統計モーダル -->
+  <div id="statsModal" class="modal-overlay" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="statsTitle">
+      <button id="statsClose" class="modal-close" aria-label="閉じる">&times;</button>
+      <h2 id="statsTitle">統計</h2>
+      <div class="stats-grid">
+        <div class="stat"><div id="statPlayed" class="stat-num">0</div><div class="stat-label">プレイ</div></div>
+        <div class="stat"><div id="statWinPct" class="stat-num">0</div><div class="stat-label">勝率%</div></div>
+        <div class="stat"><div id="statStreak" class="stat-num">0</div><div class="stat-label">連勝</div></div>
+        <div class="stat"><div id="statMaxStreak" class="stat-num">0</div><div class="stat-label">最大連勝</div></div>
+      </div>
+      <p id="statsSummary" class="stats-summary"></p>
+      <p class="stats-note">お題は毎日 (UTC) 切り替わります。</p>
+    </div>
+  </div>
+
+  <script src="words.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

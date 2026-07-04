@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>日替わりワードパズル — 親Claude vs 親Codex</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", sans-serif;
+    background: #0f1115; color: #e7e9ee; padding: 24px; gap: 28px; }
+  h1 { font-size: clamp(20px, 4vw, 30px); margin: 0; text-align: center; font-weight: 700; }
+  p.sub { margin: 0; color: #9aa3b2; text-align: center; max-width: 540px; line-height: 1.6; font-size: 14px; }
+  .cards { display: flex; gap: 20px; flex-wrap: wrap; justify-content: center; width: 100%; max-width: 720px; }
+  a.card { flex: 1 1 260px; text-decoration: none; color: inherit; background: #1a1d25; border: 1px solid #2a2f3a;
+    border-radius: 16px; padding: 28px 24px; transition: transform .15s ease, border-color .15s ease, background .15s ease;
+    display: flex; flex-direction: column; gap: 10px; }
+  a.card:hover { transform: translateY(-4px); border-color: #5b8cff; background: #20242e; }
+  .tag { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: #8b93a3; }
+  .name { font-size: 22px; font-weight: 700; }
+  .desc { font-size: 13px; color: #9aa3b2; line-height: 1.5; }
+  .go { margin-top: 8px; font-size: 13px; color: #5b8cff; font-weight: 600; }
+  footer { color: #69707e; font-size: 12px; text-align: center; }
+</style>
+</head>
+<body>
+  <h1>🟩 日替わりワードパズル</h1>
+  <p class="sub">同じ仕様を、2種類の「親エージェント」がそれぞれ独立に設計・実装しました。フロント／バックを分けて開発した2つの実装を遊び比べてください。</p>
+  <div class="cards">
+    <a class="card" href="claude/">
+      <span class="tag">Parent · Claude</span>
+      <span class="name">Claude 版</span>
+      <span class="desc">親Claude が q3t の着手ゲート下で開発。中央ボードに基盤→フロント／バック→結合の枝を登録。</span>
+      <span class="go">プレイする →</span>
+    </a>
+    <a class="card" href="codex/">
+      <span class="tag">Parent · Codex</span>
+      <span class="name">Codex 版</span>
+      <span class="desc">親Codex が AGENTS.md に従い開発。sandbox 制約下でローカル q3t に枝を登録。</span>
+      <span class="go">プレイする →</span>
+    </a>
+  </div>
+  <footer>同一仕様・別実装 — q3t harness 比較デモ</footer>
+</body>
+</html>
